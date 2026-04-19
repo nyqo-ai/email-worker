@@ -23,7 +23,11 @@ interface RequestBody {
 }
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
-		 const body = (await request.json()) as RequestBody;
+     if (request.method !== "POST") {
+      return new Response("Only POST requests allowed", { status: 405 });
+    }
+    try {
+       const body = (await request.json()) as RequestBody;
     const { to, subject, html } = body.args;
 
     const response = await fetch("https://api.resend.com/emails", {
@@ -46,6 +50,10 @@ export default {
     }
 
     return Response.json({ result: "Email sent successfully" });
+    } catch (error) {
+     	return new Response("Failed to send email", { status: 500 });
+    }
+		
   },
 	// 	return new Response("Hello World!");
 	// },
